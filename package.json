@@ -1,0 +1,47 @@
+{
+  "name": "horoscope-app",
+  "private": true,
+  "version": "0.1.0",
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/311008work-git/horoscope-app.git"
+  },
+  "packageManager": "pnpm@11.19.0",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "licenses:generate": "node scripts/generate-third-party-licenses.mjs",
+    "source:verify": "node scripts/verify-wasm-source.mjs",
+    "build": "node scripts/verify-wasm-source.mjs && node scripts/generate-third-party-licenses.mjs && vue-tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "type-check": "vue-tsc -b"
+  },
+  "dependencies": {
+    "@fontsource/zen-kaku-gothic-new": "^5.3.0",
+    "@js-temporal/polyfill": "^0.5.1",
+    "browser-geo-tz": "^0.2.3",
+    "maplibre-gl": "^6.0.0",
+    "pinia": "^4.0.2",
+    "swisseph-wasm": "^0.1.0",
+    "vue": "^3.5.40",
+    "vue-router": "^5.2.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@tsconfig/node24": "^24.0.4",
+    "@types/geobuf": "^3.0.4",
+    "@types/node": "^26.1.2",
+    "@types/pbf": "^3.0.5",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "@vue/tsconfig": "^0.9.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.1.5",
+    "vitest": "^4.1.10",
+    "vue-tsc": "^3.3.8"
+  }
+}

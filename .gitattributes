@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.mjs text eol=lf
+*.vue text eol=lf
+*.ts text eol=lf
+*.wasm binary
+*.data binary
+*.dat binary
+*.tar.gz binary
+*.woff binary
+*.woff2 binary

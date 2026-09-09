@@ -1,0 +1,30 @@
+{
+  "package": "swisseph-wasm",
+  "version": "0.1.0",
+  "revision": "d35e7f75a28a196688dbdafc5f4e668c1ee6ba84",
+  "repository": "https://github.com/prolaxu/swisseph-wasm",
+  "archive": "public/source/swisseph-wasm-d35e7f75a28a196688dbdafc5f4e668c1ee6ba84.tar.gz",
+  "archiveSha256": "b2c4d9c08de50672010d03770436a7b41de1c3f9a3a289aa7393086c4014c7dc",
+  "files": [
+    {
+      "path": "public/swisseph/swisseph.wasm",
+      "upstreamPath": "wasm/swisseph.wasm",
+      "sha256": "a6e5f53cc39bac07f44b4ce54e5f90f6bd1e25b6d20df2ea0bc4c1374d09842c"
+    },
+    {
+      "path": "public/swisseph/swisseph.data",
+      "upstreamPath": "wasm/swisseph.data",
+      "sha256": "1aac44b2ea3dfe668a063ed29dada99a7a96d8fa22fdce626cdf9e270b084ed0"
+    },
+    {
+      "path": "node_modules/swisseph-wasm/wasm/swisseph.js",
+      "upstreamPath": "wasm/swisseph.js",
+      "sha256": "f645827dc8620c058101aa2373bd1254c679c2eeb5a6a80e97a1528bfac5df36"
+    },
+    {
+      "path": "node_modules/swisseph-wasm/src/swisseph.js",
+      "upstreamPath": "src/swisseph.js",
+      "sha256": "96621d5eb5ce04776f477b8d51d68b37b95cde70ba941d08e840b0b292dcbec4"
+    }
+  ]
+}
