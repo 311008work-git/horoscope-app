@@ -55,7 +55,7 @@ async function copyContactEmail() {
       </section>
       <section aria-labelledby="about-credits">
         <h2 id="about-credits">制作・クレジット</h2>
-        <p>制作：3108</p>
+        <p>制作：311008</p>
         <p>天体計算：Swiss Ephemeris ／ 地図・地名検索：MapTiler ／ 地図データ：OpenStreetMapなど ／ 地図描画：MapLibre GL JS ／ フォント：Zen Kaku Gothic New</p>
         <p>利用技術の権利表記、ライセンス全文、データの取り扱いは<RouterLink to="/legal">ライセンス・プライバシー</RouterLink>をご確認ください。</p>
       </section>
