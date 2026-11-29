@@ -21,7 +21,8 @@ function swissEphemerisAssets(): Plugin {
   }
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  base: mode === 'github-pages' ? '/horoscope-app/' : '/',
   plugins: [swissEphemerisAssets(), vue()],
   assetsInclude: ['**/*.wasm', '**/*.data'],
   optimizeDeps: {
@@ -32,4 +33,4 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-})
+}))

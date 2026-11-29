@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { LocationCandidate } from '@/features/location/models/locationCandidate'
+import { locationLabels } from '@/features/location/models/locationCandidate'
 
 defineProps<{
   location: LocationCandidate
@@ -16,8 +17,8 @@ const emit = defineEmits<{
   <section class="selected-location-card" aria-labelledby="selected-location-heading">
     <div>
       <p class="selected-location-label">選択中の場所</p>
-      <h2 id="selected-location-heading">{{ location.city ?? location.displayName.split(',')[0] }}</h2>
-      <p v-if="location.region">{{ location.region }}</p>
+      <h2 id="selected-location-heading">{{ locationLabels(location).title }}</h2>
+      <p v-if="locationLabels(location).detail">{{ locationLabels(location).detail }}</p>
     </div>
 
     <dl>

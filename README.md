@@ -30,7 +30,7 @@
 - Vue Router
 - Swiss Ephemeris（`swisseph-wasm`）
 - MapLibre GL JS
-- OpenStreetMap / Nominatim
+- MapTiler（地図・地名検索） / OpenStreetMap（地図データ）
 - Zen Kaku Gothic New
 - Vitest
 
@@ -78,6 +78,8 @@ pnpm run build
 ```
 
 ビルド結果は`dist/`へ出力されます。
+GitHub Pages向けには `pnpm build:pages` を使い、`pnpm preview:pages` でローカル確認します。
+公開版は `/horoscope-app/#/about` のようなURL形式です。これらのコマンドだけでは公開されません。
 ビルド時にWASMと対応ソースのハッシュ、第三者ライセンス、型を確認します。
 WASMの対応ソースと再ビルド手順は[docs/WASM_SOURCE.md](docs/WASM_SOURCE.md)にあります。
 GitHubへ初めて公開する手順は[docs/GITHUB_SETUP.md](docs/GITHUB_SETUP.md)を参照してください。
@@ -109,28 +111,22 @@ src/
 
 ## 地図・地名検索
 
-既定ではOpenStreetMapの標準地図タイルとNominatimを利用します。
+地図と地名検索にはMapTilerを利用します。`.env.example`を参考に、`.env.local`へ `VITE_MAPTILER_API_KEY` を設定してください。
 
 - 地名検索はユーザーが検索ボタンを押したときだけ実行
 - 連続リクエストの間隔を制限
 - 同一セッション内で検索結果を一時キャッシュ
-- 地図と検索画面にOpenStreetMapの帰属表示を掲載
+- 地図と検索画面にMapTiler・OpenStreetMapの帰属表示を掲載
 
-接続先は環境変数で変更できます。設定例は`.env.example`を参照してください。
-
-```text
-VITE_GEOCODING_BASE_URL=https://example.com
-VITE_MAP_TILE_URL=https://example.com/{z}/{x}/{y}.png
-```
-
-OpenStreetMap公式サービスには容量制限と利用条件があり、可用性の保証もありません。アクセス増加や収益化の前に、契約済みプロバイダーまたは自前サービスへの切り替えを検討してください。
+キーは配信後に閲覧可能なため、MapTiler側のAllowed HTTP Originsで利用元を制限します。
+開発用と公開用のキーは分けてください。利用上限と契約条件は公開前に確認してください。
 
 ## データとプライバシー
 
 - 天体計算と鑑定文の生成はブラウザ内で実行します。
 - 出生情報は、ユーザーが保存を選んだ場合のみ`localStorage`へ保存します。
 - タイムゾーン判定にはアプリへ同梱した境界データを使用します。
-- 地名検索時は検索文字列がNominatimまたは設定した検索サービスへ送信されます。
+- 地名検索時は検索文字列がMapTilerへ送信されます。
 - 地図表示時は、表示に必要なタイルを地図サービスから取得します。
 - 共有画像に生年月日、出生時間、出生地、緯度・経度は含めません。
 
@@ -152,5 +148,8 @@ Swiss EphemerisはAGPLとProfessional Licenseの選択制です。このプロ�
 
 - 公開中のバージョンに対応するソースコードURL（VITE_SOURCE_CODE_URL）の設定
 - GitHubリポジトリの作成と、対応する公開コミットの設定
-- 広告枠を実広告へ置き換えるか、公開初期は非表示にする
-- 公開規模に応じた地名検索・地図タイルサービスの選定
+- GitHub Pagesのデプロイ設定と公開URLでの動作確認
+- MapTiler公開用キーの利用元制限と利用上限の確認
+- スマートフォン実機の画像保存・共有と、通信障害からの復旧確認
+
+初期公開では広告を表示しません。

@@ -49,5 +49,40 @@ pnpm test
 pnpm build
 ```
 
-この手順はサイトの公開先を決める前にも実行できます。サイト公開時のSPAルーティング、
-地図サービス、保存挙動など、別のレビュー項目は引き続き対応します。
+## GitHub Pages用ビルド
+
+公開予定URLは `https://311008work-git.github.io/horoscope-app/` です。
+次のコマンドはローカルのビルドとプレビューだけを行い、公開はしません。
+
+```sh
+pnpm build:pages
+pnpm preview:pages
+```
+
+PowerShellの実行ポリシーで止まる場合は `pnpm.cmd` を使ってください。
+プレビューの `/horoscope-app/` を開きます（通常は `http://localhost:4173/horoscope-app/`）。
+Pages版は `/horoscope-app/#/about` のようなハッシュ形式を使い、直接アクセス・再読み込みの404を防ぎます。
+普段の `pnpm dev` と通常の `pnpm build` は従来のURL形式のままです。
+ライセンス、タイムゾーンデータ、WASMも `/horoscope-app/` 以下から取得します。
+
+公開時は `build:pages` の出力 `dist/` をデプロイしてください。
+公開用MapTilerキーと対応コミットの `VITE_SOURCE_CODE_URL` はビルド時に設定します。
+`.env.local` の開発用キーもビルドに取り込まれるため、手元で生成した `dist/` をそのまま公開しないでください。
+GitHub Actionsの設定は `.github/workflows/pages.yml` に用意しています。
+公開用キーの設定・実際のアップロードは別途行います。
+リポジトリ名を変更する場合は `vite.config.ts` のPages用 `base` も変更してください。
+
+## GitHub側の設定と手動公開
+
+1. 公開用MapTilerキーのAllowed HTTP Originsを `311008work-git.github.io` に制限します。
+2. リポジトリの Settings → Secrets and variables → Actions → New repository secret に
+   `MAPTILER_API_KEY` という名前で公開用キーを保存します。キーをソースやチャットには貼りません。
+3. Settings → Pages → Build and deployment → Source を GitHub Actions にします。
+4. ソースの公開内容を確認した後、Actions → Publish GitHub Pages → Run workflow で `main` を指定します。
+5. 公開URLで地図・鑑定・ライセンス・ソースリンクを確認します。
+
+このワークフローは手動実行のみで、pushしただけではサイトは公開・更新されません。
+テストやビルドが失敗した場合、またはキーが未設定の場合はデプロイしません。
+対応ソースへのURLは、ビルドしたコミットのSHAから自動設定されます。
+GitHub Actions上の実行は未確認のため、初回は実行ログも確認してください。
+Secretsに保存しても、地図用キーは公開JavaScriptには含まれます。利用元制限と利用上限の設定は必須です。

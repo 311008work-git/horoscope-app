@@ -39,7 +39,7 @@ export class SwissEphemerisCalculator implements HoroscopeCalculator {
         birthData.location.latitude,
         birthData.location.longitude,
       ))
-    const localTime = birthData.birthTime ?? { hour: 12, minute: 0 }
+    const localTime = birthData.isBirthTimeUnknown ? { hour: 12, minute: 0 } : birthData.birthTime!
     const utc = convertLocalBirthTimeToUtc(birthData.birthDate, localTime, timeZone)
     const result = await calculateSwissEphemeris({
       utc,

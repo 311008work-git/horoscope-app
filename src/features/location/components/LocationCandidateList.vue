@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { LocationCandidate } from '@/features/location/models/locationCandidate'
+import { locationLabels } from '@/features/location/models/locationCandidate'
 
 defineProps<{
   candidates: LocationCandidate[]
@@ -22,8 +23,8 @@ const emit = defineEmits<{
           :aria-pressed="selectedId === candidate.id"
           @click="emit('select', candidate)"
         >
-          <strong>{{ candidate.city ?? candidate.displayName.split(',')[0] }}</strong>
-          <span>{{ [candidate.region, candidate.city].filter(Boolean).join('・') }}</span>
+          <strong>{{ locationLabels(candidate).title }}</strong>
+          <span v-if="locationLabels(candidate).detail">{{ locationLabels(candidate).detail }}</span>
         </button>
       </li>
     </ul>

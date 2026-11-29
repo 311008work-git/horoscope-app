@@ -134,6 +134,17 @@ export async function createHoroscopeShareImage(svg: SVGSVGElement, chart: Horos
     context.fillText(item.value, x + 140, 1180)
   })
 
+  const notes: string[] = []
+  if (chart.calculation?.source === 'mock') notes.push('開発用の仮データです')
+  if (chart.calculation?.isBirthTimeEstimated) {
+    notes.push('出生時間不明：正午を仮定した参考図です。ASC・MC・ハウスは参考値です。')
+  }
+  if (chart.calculation?.localTimeStatus === 'ambiguous') notes.push('夏時間の重複時刻は、早いほうの時刻で計算しています。')
+  if (chart.calculation?.localTimeStatus === 'nonexistent') notes.push('夏時間で存在しない時刻は、時計の変更幅だけ後へずらしています。')
+  context.fillStyle = '#494052'
+  context.font = '500 22px "Zen Kaku Gothic New", sans-serif'
+  notes.forEach((note, index) => context.fillText(note, 540, 1250 + index * 30, 980))
+
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (blob) resolve(blob)

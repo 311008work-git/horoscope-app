@@ -47,7 +47,7 @@ const midheavenPoint = computed(() =>
   <div class="horoscope-chart">
     <svg
       viewBox="0 0 400 400"
-      role="img"
+      role="group"
       aria-labelledby="chart-title chart-description"
     >
       <title id="chart-title">ホロスコープチャート</title>

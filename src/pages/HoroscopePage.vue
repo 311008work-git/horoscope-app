@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { hasSeenChartGuide, markChartGuideSeen } from '@/shared/storage/chartGuideStorage'
 import { storeToRefs } from 'pinia'
 import { RouterLink, useRouter } from 'vue-router'
 
@@ -30,6 +31,7 @@ const { birthData } = storeToRefs(birthDataStore)
 const {
   chart,
   generationError,
+  isGenerating,
   selectedPlanetId,
   selectedZodiacId,
   selectedHouseNumber,
@@ -42,12 +44,11 @@ const chartGuideOpen = ref(false)
 const chartStage = ref<HTMLElement | null>(null)
 const isSharing = ref(false)
 const shareFeedback = ref('')
-const CHART_GUIDE_SEEN_KEY = 'horoscope-app.chart-guide-seen'
 
 watch(
   chart,
   (value) => {
-    if (value && window.localStorage.getItem(CHART_GUIDE_SEEN_KEY) !== 'true') {
+    if (value && !hasSeenChartGuide()) {
       chartGuideOpen.value = true
     }
   },
@@ -56,7 +57,7 @@ watch(
 
 function closeChartGuide() {
   chartGuideOpen.value = false
-  window.localStorage.setItem(CHART_GUIDE_SEEN_KEY, 'true')
+  markChartGuideSeen()
 }
 
 function showChartGuide() {
@@ -83,6 +84,7 @@ async function shareChart() {
     const image = await createHoroscopeShareImage(svg, chart.value)
     const result = await shareOrDownloadHoroscopeImage(image)
     if (result === 'downloaded') shareFeedback.value = 'チャート画像を保存しました。'
+    if (result === 'shared') shareFeedback.value = 'チャート画像を共有しました。'
   } catch {
     shareFeedback.value = '画像を作成できませんでした。もう一度お試しください。'
   } finally {
@@ -105,7 +107,7 @@ const calculationNotice = computed(() => {
   }
 
   if (calculation.localTimeStatus === 'nonexistent') {
-    return 'Swiss Ephemerisによる計算結果です。夏時間の切り替えで存在しない現地時刻のため、直後の有効な時刻として計算しています。'
+    return 'Swiss Ephemerisによる計算結果です。夏時間の切り替えで存在しない現地時刻のため、時計が進む時間幅だけ後へずらして計算しています。'
   }
 
   return 'Swiss Ephemerisによる天体・ASC・MC・ハウスの計算結果です。占星術上の解釈は参考情報としてお楽しみください。'
@@ -115,8 +117,9 @@ const natalReading = computed(() => (chart.value ? generateNatalReading(chart.va
 
 if (!hasBirthData.value) {
   void router.replace('/')
-} else if (!chart.value) {
-  void horoscopeStore.generate(birthData.value)
+} else if (!horoscopeStore.matchesInput(birthData.value)) {
+  chart.value = null
+  void router.replace('/reading')
 }
 
 const selectedInterpretation = computed<Interpretation | null>(() => {
@@ -298,6 +301,7 @@ const selectedInterpretation = computed<Interpretation | null>(() => {
         />
         <button
           class="chart-guide-button"
+          data-dialog-return
           type="button"
           aria-label="チャートの見方を表示"
           aria-haspopup="dialog"
@@ -321,6 +325,9 @@ const selectedInterpretation = computed<Interpretation | null>(() => {
       />
     </template>
 
+    <div v-else-if="isGenerating" class="empty-state" role="status">
+      チャートを計算しています…
+    </div>
     <div v-else class="empty-state">
       <strong>{{ generationError ?? '出生情報がまだ入力されていません。' }}</strong>
       <p>出生情報と出生地を入力してから、チャートを表示してください。</p>

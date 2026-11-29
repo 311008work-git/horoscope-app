@@ -6,7 +6,9 @@ const sourceCodeUrl = import.meta.env.VITE_SOURCE_CODE_URL
 
 <template>
   <footer class="app-footer">
+    <RouterLink to="/about">このサイトについて</RouterLink>
     <RouterLink to="/legal">ライセンス・プライバシー</RouterLink>
+    <RouterLink to="/about#contact">お問い合わせ</RouterLink>
     <a v-if="sourceCodeUrl" :href="sourceCodeUrl" target="_blank" rel="noreferrer">
       ソースコード
     </a>

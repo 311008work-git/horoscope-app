@@ -16,7 +16,7 @@ const model = defineModel<BirthLocation | null>({ required: true })
     <div v-if="model" class="location-summary">
       <div>
         <strong>
-          {{ [model.region, model.city].filter(Boolean).join(' ') || model.displayName.split(',')[0] }}
+          {{ model.displayName }}
         </strong>
       </div>
       <dl>

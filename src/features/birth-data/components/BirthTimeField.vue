@@ -50,7 +50,7 @@ function pad(value: number) {
     </label>
 
     <p v-if="isUnknown" class="field-note">
-      正式版では、ハウスやアセンダントを正確に計算できない場合があります。
+      正午で計算する参考結果です。ASC・MC・ハウスは出生時間によって大きく変わります。
     </p>
 
     <p v-if="props.error" id="birth-time-error" class="field-error" role="alert">

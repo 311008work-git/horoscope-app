@@ -17,6 +17,8 @@
     "licenses:generate": "node scripts/generate-third-party-licenses.mjs",
     "source:verify": "node scripts/verify-wasm-source.mjs",
     "build": "node scripts/verify-wasm-source.mjs && node scripts/generate-third-party-licenses.mjs && vue-tsc -b && vite build",
+    "build:pages": "node scripts/verify-wasm-source.mjs && node scripts/generate-third-party-licenses.mjs && vue-tsc -b && vite build --mode github-pages",
+    "preview:pages": "vite preview --mode github-pages",
     "preview": "vite preview",
     "test": "vitest run",
     "type-check": "vue-tsc -b"
@@ -25,12 +27,12 @@
     "@fontsource/zen-kaku-gothic-new": "^5.3.0",
     "@js-temporal/polyfill": "^0.5.1",
     "browser-geo-tz": "^0.2.3",
-    "maplibre-gl": "^6.0.0",
+    "maplibre-gl": "^6.4.1",
     "pinia": "^4.0.2",
     "swisseph-wasm": "^0.1.0",
-    "vue": "^3.5.40",
+    "vue": "^3.5.42",
     "vue-router": "^5.2.0",
-    "zod": "^4.4.3"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.4",
@@ -40,8 +42,8 @@
     "@vitejs/plugin-vue": "^6.0.8",
     "@vue/tsconfig": "^0.9.1",
     "typescript": "^5.9.3",
-    "vite": "^8.1.5",
-    "vitest": "^4.1.10",
+    "vite": "^8.1.6",
+    "vitest": "^4.1.12",
     "vue-tsc": "^3.3.8"
   }
 }

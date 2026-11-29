@@ -28,7 +28,13 @@ export function loadBirthData(): LoadBirthDataResult {
     const storedValue = window.localStorage.getItem(BIRTH_DATA_STORAGE_KEY)
     if (storedValue === null) return { status: 'empty' }
 
-    const result = storedBirthDataSchema.safeParse(JSON.parse(storedValue))
+    let parsed: unknown
+    try { parsed = JSON.parse(storedValue) }
+    catch {
+      window.localStorage.removeItem(BIRTH_DATA_STORAGE_KEY)
+      return { status: 'invalid' }
+    }
+    const result = storedBirthDataSchema.safeParse(parsed)
     if (!result.success) {
       window.localStorage.removeItem(BIRTH_DATA_STORAGE_KEY)
       return { status: 'invalid' }

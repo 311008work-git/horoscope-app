@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { computed, ref } from 'vue'
+import { useModal } from '@/shared/useModal'
 
 import { zodiacDefinitions } from '@/features/horoscope/definitions/zodiacDefinitions'
 import type { HoroscopeData } from '@/features/horoscope/models/horoscope'
@@ -58,12 +59,8 @@ function selectItem(id: 'sun' | 'moon' | 'ascendant') {
   }
 }
 
-function handleEscape(event: KeyboardEvent) {
-  if (props.open && event.key === 'Escape') emit('close')
-}
-
-onMounted(() => window.addEventListener('keydown', handleEscape))
-onBeforeUnmount(() => window.removeEventListener('keydown', handleEscape))
+const dialogPanel = ref<HTMLElement | null>(null)
+useModal(() => props.open, dialogPanel, () => emit('close'))
 </script>
 
 <template>
@@ -72,12 +69,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEscape))
       <div v-if="open" class="chart-guide-layer">
         <button
           class="chart-guide-backdrop"
+          tabindex="-1"
           type="button"
           aria-label="チャートの見方を閉じる"
           @click="emit('close')"
         />
 
         <section
+          ref="dialogPanel"
+          tabindex="-1"
           class="chart-guide-panel"
           role="dialog"
           aria-modal="true"

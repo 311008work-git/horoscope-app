@@ -18,6 +18,13 @@
 | OpenStreetMap data | Open Database License 1.0 | https://www.openstreetmap.org/copyright |
 | timezone-boundary-builder境界データ（node-geo-tz経由） | ODbL-1.0 | https://github.com/evansiroky/timezone-boundary-builder |
 
+地図・地名検索には外部サービスのMapTiler Cloudを使用します。npmライブラリのライセンスとは別に、
+サービスの利用条件と地図データの権利表記が適用されます。地図上のMapTilerロゴと帰属表示は維持します。
+
+- 帰属表示・地図データの出典：https://www.maptiler.com/copyright/
+- サービス利用条件：https://www.maptiler.com/terms/cloud/
+- プライバシー：https://www.maptiler.com/privacy-policy/
+
 本番の直接依存、推移的依存と必須peer依存の著作権表示およびライセンス本文は、
 `pnpm licenses:generate`によって`public/THIRD_PARTY_LICENSES.txt`へ生成します。
 `pnpm build`の前にも自動生成され、公開ビルドへ同梱されます。

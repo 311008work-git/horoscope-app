@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
 import { useBirthDataStore } from '@/app/stores/birthDataStore'
@@ -8,12 +8,12 @@ import LocationMap from '@/features/location/components/LocationMap.vue'
 import LocationSearchForm from '@/features/location/components/LocationSearchForm.vue'
 import SelectedLocationCard from '@/features/location/components/SelectedLocationCard.vue'
 import type { LocationCandidate } from '@/features/location/models/locationCandidate'
-import { NominatimGeocodingProvider } from '@/features/location/services/providers/NominatimGeocodingProvider'
+import { geocodingProvider } from '@/features/location/services/providers/MapTilerGeocodingProvider'
+import { UserFacingError } from '@/shared/errors'
 import PageShell from '@/shared/components/PageShell.vue'
 
 const router = useRouter()
 const birthDataStore = useBirthDataStore()
-const geocodingProvider = new NominatimGeocodingProvider()
 
 const query = ref('')
 const candidates = ref<LocationCandidate[]>([])
@@ -33,6 +33,18 @@ const searchError = ref<string | null>(null)
 const hasSearched = ref(false)
 let activeRequest: AbortController | null = null
 
+function resetSearch() {
+  activeRequest?.abort()
+  activeRequest = null
+  isLoading.value = false
+  candidates.value = []
+  selectedLocation.value = null
+  originalCoordinates.value = null
+  searchError.value = null
+  hasSearched.value = false
+}
+watch(query, resetSearch, { flush: 'sync' })
+
 const canResetPosition = computed(() => {
   if (!selectedLocation.value || !originalCoordinates.value) return false
   return (
@@ -43,6 +55,7 @@ const canResetPosition = computed(() => {
 
 async function searchLocations() {
   const normalizedQuery = query.value.trim()
+  resetSearch()
   searchError.value = null
   hasSearched.value = false
 
@@ -53,19 +66,23 @@ async function searchLocations() {
 
   activeRequest?.abort()
   activeRequest = new AbortController()
+  const request = activeRequest
   isLoading.value = true
 
   try {
-    candidates.value = await geocodingProvider.search(normalizedQuery, activeRequest.signal)
+    const results = await geocodingProvider.search(normalizedQuery, request.signal)
+    if (activeRequest !== request) return
+    candidates.value = results
     hasSearched.value = true
     if (candidates.value.length === 0) {
       searchError.value = '候補が見つかりませんでした。都道府県や国名を加えてお試しください。'
     }
   } catch (error) {
+    if (activeRequest !== request) return
     if (error instanceof DOMException && error.name === 'AbortError') return
-    searchError.value = '地名を検索できませんでした。時間をおいてもう一度お試しください。'
+    searchError.value = error instanceof UserFacingError ? error.message : '地名を検索できませんでした。時間をおいてもう一度お試しください。'
   } finally {
-    isLoading.value = false
+    if (activeRequest === request) isLoading.value = false
   }
 }
 
@@ -79,21 +96,19 @@ function selectCandidate(candidate: LocationCandidate) {
 
 function updateCoordinates(coordinates: { latitude: number; longitude: number }) {
   if (!selectedLocation.value) return
-  selectedLocation.value = { ...selectedLocation.value, ...coordinates }
+  selectedLocation.value = { ...selectedLocation.value, ...coordinates, timeZone: null }
 }
 
 function resetPosition() {
   if (!selectedLocation.value || !originalCoordinates.value) return
-  selectedLocation.value = { ...selectedLocation.value, ...originalCoordinates.value }
+  selectedLocation.value = { ...selectedLocation.value, ...originalCoordinates.value, timeZone: null }
 }
 
 async function confirmLocation() {
   if (!selectedLocation.value) return
 
   birthDataStore.location = {
-    displayName:
-      [selectedLocation.value.region, selectedLocation.value.city].filter(Boolean).join(' ') ||
-      selectedLocation.value.displayName.split(',')[0]!,
+    displayName: selectedLocation.value.displayName,
     city: selectedLocation.value.city,
     region: selectedLocation.value.region,
     country: selectedLocation.value.country,
@@ -145,6 +160,7 @@ onBeforeUnmount(() => activeRequest?.abort())
 
     <p class="map-policy-note">
       地名検索と地図データ：
+      <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">© MapTiler</a> ／
       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
         © OpenStreetMap contributors
       </a>

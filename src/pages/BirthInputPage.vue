@@ -62,7 +62,7 @@ async function submitForm() {
   if (shouldSave.value) {
     birthDataStore.persistCurrentData()
   } else {
-    birthDataStore.discardSavedData()
+    if (hasSavedData.value && !birthDataStore.discardSavedData()) return
   }
 
   await router.push('/reading')

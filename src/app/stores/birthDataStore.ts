@@ -21,7 +21,7 @@ export const useBirthDataStore = defineStore('birthData', () => {
   const birthTime = ref<BirthTime>(defaultBirthTime())
   const isBirthTimeUnknown = ref(false)
   const location = ref<BirthLocation | null>(null)
-  const shouldSave = ref(true)
+  const shouldSave = ref(false)
   const hasSavedData = ref(false)
   const storageNotice = ref<string | null>(null)
 
@@ -37,7 +37,7 @@ export const useBirthDataStore = defineStore('birthData', () => {
     birthTime.value = defaultBirthTime()
     isBirthTimeUnknown.value = false
     location.value = null
-    shouldSave.value = true
+    shouldSave.value = false
   }
 
   function applyBirthData(data: BirthData) {
@@ -70,7 +70,7 @@ export const useBirthDataStore = defineStore('birthData', () => {
 
   function persistCurrentData() {
     const saved = saveBirthData(birthData.value)
-    hasSavedData.value = saved
+    if (saved) hasSavedData.value = true
     storageNotice.value = saved
       ? '出生情報をこの端末に保存しました。'
       : '出生情報をこの端末に保存できませんでした。'
@@ -79,8 +79,12 @@ export const useBirthDataStore = defineStore('birthData', () => {
 
   function discardSavedData() {
     const removed = removeBirthData()
-    hasSavedData.value = false
-    if (!removed) storageNotice.value = '保存データを削除できませんでした。'
+    if (removed) {
+      hasSavedData.value = false
+      storageNotice.value = null
+    } else {
+      storageNotice.value = '保存データを削除できませんでした。もう一度削除するか、ブラウザのサイトデータ設定から削除してください。'
+    }
     return removed
   }
 

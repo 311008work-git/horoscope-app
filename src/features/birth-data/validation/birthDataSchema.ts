@@ -43,7 +43,7 @@ const birthLocationSchema = z.object({
   displayName: z.string().min(1),
   city: z.string().nullable(),
   region: z.string().nullable(),
-  country: z.string().min(1),
+  country: z.string(),
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
   timeZone: z.string().nullable(),

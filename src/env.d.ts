@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
+  readonly VITE_MAPTILER_API_KEY?: string
   readonly VITE_GEOCODING_BASE_URL?: string
   readonly VITE_MAP_TILE_URL?: string
   readonly VITE_HOROSCOPE_CALCULATOR?: 'real' | 'mock'

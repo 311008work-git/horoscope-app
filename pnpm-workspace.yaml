@@ -1,0 +1,4 @@
+# Security fix for a transitive dependency; remove once all parents require a fixed version.
+overrides:
+  'nanoid@<3.3.18': '3.3.18'
+  'source-map-js@<1.2.2': '1.2.2'

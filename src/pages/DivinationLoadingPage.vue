@@ -7,7 +7,6 @@ import { useRouter } from 'vue-router'
 import { useBirthDataStore } from '@/app/stores/birthDataStore'
 import { useHoroscopeStore } from '@/app/stores/horoscopeStore'
 import DivinationAnimation from '@/features/horoscope/components/DivinationAnimation.vue'
-import AdPlaceholder from '@/shared/components/AdPlaceholder.vue'
 import PageShell from '@/shared/components/PageShell.vue'
 
 const MINIMUM_DISPLAY_TIME = 2500
@@ -30,9 +29,11 @@ const errorMessage = ref<string | null>(null)
 let isActive = true
 let messageTimer: ReturnType<typeof setInterval> | null = null
 let delayTimer: ReturnType<typeof setTimeout> | null = null
+let resolveDelay: (() => void) | null = null
 
 function waitForMinimumDisplay() {
   return new Promise<void>((resolve) => {
+    resolveDelay = resolve
     delayTimer = setTimeout(resolve, MINIMUM_DISPLAY_TIME)
   })
 }
@@ -49,6 +50,8 @@ function startMessageRotation() {
 function stopTimers() {
   if (messageTimer !== null) clearInterval(messageTimer)
   if (delayTimer !== null) clearTimeout(delayTimer)
+  resolveDelay?.()
+  resolveDelay = null
   messageTimer = null
   delayTimer = null
 }
@@ -91,6 +94,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   isActive = false
+  horoscopeStore.cancelGeneration()
   stopTimers()
 })
 </script>
@@ -107,8 +111,8 @@ onBeforeUnmount(() => {
   >
     <template v-if="state === 'loading'">
       <DivinationAnimation :message="message" />
-      <AdPlaceholder />
       <p class="loading-note">画面を閉じずにそのままお待ちください。</p>
+      <RouterLink class="secondary-link" to="/">計算を中止して入力画面へ戻る</RouterLink>
     </template>
 
     <div v-else class="reading-error" role="alert">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useModal } from '@/shared/useModal'
 
 import type { Interpretation } from '@/features/horoscope/models/interpretation'
 
@@ -16,13 +17,15 @@ const activeRelatedTagId = ref<string | null>(null)
 const pinnedRelatedTagId = ref<string | null>(null)
 const tooltipX = ref(16)
 const tooltipY = ref(16)
+const dialogPanel = ref<HTMLElement | null>(null)
+useModal(() => props.interpretation !== null, dialogPanel, () => emit('close'))
 
 const activeRelatedTag = computed(() =>
   props.interpretation?.relatedTags?.find((tag) => tag.id === activeRelatedTagId.value) ?? null,
 )
 
 watch(
-  () => props.interpretation?.targetId,
+  () => props.interpretation,
   () => {
     activeRelatedTagId.value = null
     pinnedRelatedTagId.value = null
@@ -80,14 +83,18 @@ function finishSwipe(event: PointerEvent) {
       <div v-if="interpretation" class="interpretation-layer">
         <button
           class="interpretation-backdrop"
+          tabindex="-1"
           type="button"
           aria-label="ポップアップの外側を押して閉じる"
           @click="emit('close')"
         />
         <aside
+          ref="dialogPanel"
+          tabindex="-1"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="interpretation-title"
           class="interpretation-panel"
-          aria-live="polite"
-          aria-label="チャート要素の解説"
           @click.stop
         >
         <div
@@ -108,7 +115,7 @@ function finishSwipe(event: PointerEvent) {
           <span class="panel-symbol" aria-hidden="true">{{ interpretation.symbol }}</span>
           <div>
             <p class="panel-type">{{ interpretation.categoryLabel }}</p>
-            <h2>{{ interpretation.title }}</h2>
+            <h2 id="interpretation-title">{{ interpretation.title }}</h2>
             <p class="panel-subtitle">{{ interpretation.subtitle }}</p>
           </div>
         </div>

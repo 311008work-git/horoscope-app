@@ -16,5 +16,6 @@ defineProps<{
       <span>✦</span>
     </div>
   </div>
-  <p class="divination-status" role="status" aria-live="polite">{{ message }}</p>
+  <p class="divination-status" aria-hidden="true">{{ message }}</p>
+  <p class="sr-only" role="status">ホロスコープを計算しています。</p>
 </template>
