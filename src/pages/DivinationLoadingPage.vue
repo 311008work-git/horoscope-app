@@ -8,6 +8,7 @@ import { useBirthDataStore } from '@/app/stores/birthDataStore'
 import { useHoroscopeStore } from '@/app/stores/horoscopeStore'
 import DivinationAnimation from '@/features/horoscope/components/DivinationAnimation.vue'
 import PageShell from '@/shared/components/PageShell.vue'
+import { trackAction } from '@/app/analytics'
 
 const MINIMUM_DISPLAY_TIME = 2500
 const MESSAGE_INTERVAL = 800
@@ -84,7 +85,8 @@ async function startReading() {
     return
   }
 
-  await router.replace('/horoscope')
+  const failure = await router.replace('/horoscope')
+  if (!failure) trackAction('horoscope_generated')
 }
 
 onMounted(() => {

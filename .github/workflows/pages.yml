@@ -17,6 +17,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
+      VITE_GA_MEASUREMENT_ID: G-G02JRPFT21
+      # Enable only after disabling Enhanced Measurement in the GA data stream.
+      VITE_ANALYTICS_ENABLED: ${{ vars.ANALYTICS_ENABLED }}
       VITE_MAPTILER_API_KEY: ${{ secrets.MAPTILER_API_KEY }}
       VITE_HOROSCOPE_CALCULATOR: real
       VITE_SOURCE_CODE_URL: https://github.com/${{ github.repository }}/tree/${{ github.sha }}

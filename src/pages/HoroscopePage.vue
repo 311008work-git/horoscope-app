@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { trackAction } from '@/app/analytics'
 import { hasSeenChartGuide, markChartGuideSeen } from '@/shared/storage/chartGuideStorage'
 import { storeToRefs } from 'pinia'
 import { RouterLink, useRouter } from 'vue-router'
@@ -83,6 +84,8 @@ async function shareChart() {
   try {
     const image = await createHoroscopeShareImage(svg, chart.value)
     const result = await shareOrDownloadHoroscopeImage(image)
+    if (result === 'downloaded') trackAction('chart_downloaded')
+    if (result === 'shared') trackAction('chart_shared')
     if (result === 'downloaded') shareFeedback.value = 'チャート画像を保存しました。'
     if (result === 'shared') shareFeedback.value = 'チャート画像を共有しました。'
   } catch {

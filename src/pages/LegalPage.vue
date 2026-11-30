@@ -2,6 +2,7 @@
 import { RouterLink } from 'vue-router'
 
 import PageShell from '@/shared/components/PageShell.vue'
+import { analyticsAvailable, analyticsConsent, setAnalyticsConsent } from '@/app/analytics'
 
 const sourceCodeUrl = import.meta.env.VITE_SOURCE_CODE_URL
 const licenseBaseUrl = import.meta.env.BASE_URL
@@ -133,14 +134,24 @@ const licenseBaseUrl = import.meta.env.BASE_URL
           連絡先は<RouterLink to="/about#contact">お問い合わせページ</RouterLink>に掲載しています。
         </p>
 
-        <h3>広告・アクセス解析</h3>
+        <h3 id="analytics-settings">広告・アクセス解析</h3>
         <p>
-          現在、実広告とアクセス解析は導入していません。導入する場合は、利用するサービス、
-          取得する情報、オプトアウト方法をこのページへ追記します。
+          実広告は導入していません。公開版では、許可した方のみGoogle Analytics 4によるアクセス解析を行います。
+          閲覧画面、鑑定完了、画像共有・保存の利用状況を、サービス改善のため計測します。
+          出生情報、地名の検索文字列、座標、鑑定内容を解析へ送信する処理はありません。
         </p>
+        <p>許可前はGoogleの解析タグを読み込みません。許可後はCookieによる識別子や端末・ブラウザ情報などがGoogleへ送信され、通信時にはIPアドレスも伝わります。広告目的の設定は無効にしています。</p>
+        <p>許可・拒否の選択はこのブラウザのlocalStorageに保存します。出生情報の削除とは別の設定です。拒否へ変更すると以後の計測を停止し、このアプリが設定した解析Cookieを削除します。すでに送信されたデータはこの操作では削除されません。</p>
+        <p><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Googleのプライバシーポリシー</a></p>
+        <div v-if="analyticsAvailable">
+          <p role="status">現在の設定：{{ analyticsConsent === 'granted' ? '許可' : analyticsConsent === 'denied' ? '拒否' : '未選択（計測なし）' }}</p>
+          <button type="button" @click="setAnalyticsConsent('denied')">アクセス解析を拒否する</button>
+          <button type="button" @click="setAnalyticsConsent('granted')">アクセス解析を許可する</button>
+        </div>
+        <p v-else>現在、この環境ではアクセス解析を停止しています。</p>
       </section>
 
-      <p class="legal-updated-at">制定日：2026年8月26日 ／ 最終更新日：2026年11月20日</p>
+      <p class="legal-updated-at">制定日：2026年8月26日 ／ 最終更新日：2026年12月1日</p>
     </div>
 
     <RouterLink class="secondary-link" to="/">入力画面へ戻る</RouterLink>

@@ -8,9 +8,9 @@ import {
   type MapMouseEvent,
 } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
+import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 
-// Vite relocates the main module; explicitly bundle the v6 worker asset.
+// Bundle the worker AND its imports; ?url alone copies an unresolved shared module import.
 setWorkerUrl(mapWorkerUrl)
 
 import type { LocationCandidate } from '@/features/location/models/locationCandidate'
@@ -26,6 +26,7 @@ const emit = defineEmits<{
 const mapContainer = ref<HTMLDivElement | null>(null)
 let map: MapLibreMap | null = null
 let marker: Marker | null = null
+let loadTimeout: ReturnType<typeof setTimeout> | undefined
 
 const apiKey = import.meta.env.VITE_MAPTILER_API_KEY?.trim() ?? ''
 const mapError = ref('')
@@ -59,6 +60,7 @@ function handleMapClick(event: MapMouseEvent) {
 }
 
 function removeMap() {
+  clearTimeout(loadTimeout)
   marker?.remove()
   marker = null
   map?.remove()
@@ -87,11 +89,17 @@ function initializeMap(retry = false) {
     attributionControl: { compact: false },
   })
   map = currentMap
+  loadTimeout = setTimeout(() => {
+    if (map !== currentMap) return
+    isRetrying.value = false
+    mapError.value = '地図の読み込みに時間がかかっています。通信状態を確認し、再読み込みをお試しください。'
+  }, 20000)
   map.addControl(new NavigationControl({ showCompass: false }), 'top-right')
   map.on('click', handleMapClick)
   map.on('error', () => {
     if (map !== currentMap) return
     failed = true
+    clearTimeout(loadTimeout)
     isRetrying.value = false
     // Do not expose provider errors: their URLs can contain the API key.
     mapError.value = '地図の一部または全部を読み込めませんでした。通信状態・APIキーの利用元設定・利用上限を確認してください。'
@@ -102,6 +110,7 @@ function initializeMap(retry = false) {
     if (map !== currentMap) return
     isRetrying.value = false
     if (!failed && currentMap.isStyleLoaded() && currentMap.areTilesLoaded()) {
+      clearTimeout(loadTimeout)
       mapError.value = ''
     }
   })
